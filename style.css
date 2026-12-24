@@ -1,8 +1,587 @@
+:root {
+  --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-body: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-ui: "IBM Plex Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  --font-mono: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, Menlo,
+    Monaco, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
 body {
-  background: #050505;
-  color: #eee;
-  font-family: monospace;
+  background: #030504;
+  color: #edf3ea;
+  font-family: var(--font-body);
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.scene-shell {
+  position: relative;
+  width: 100vw;
+  height: 100svh;
+  overflow: hidden;
+  background: #030504;
+}
+
+#ascii-tree {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: default;
+  z-index: 0;
+}
+
+/* Boxless top header banner */
+.intro {
+  position: relative;
+  z-index: 2;
   max-width: 700px;
-  margin: 0 auto;
+  margin: 0 0 0 clamp(2rem, 15vw, 14rem);
+  padding: 2.25rem 0 0;
+  pointer-events: none;
+  text-shadow: 0 0 18px rgba(2, 2, 4, 0.92), 0 0 6px rgba(2, 2, 4, 0.98);
+}
+
+.intro h1 {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "opsz" 48;
+  font-size: clamp(1.9rem, 2.9vw, 2.45rem);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  color: #f3f9ef;
+  margin-bottom: 0.35rem;
+}
+
+.intro p {
+  font-family: var(--font-body);
+  font-variation-settings: "SOFT" 100, "opsz" 16;
+  font-weight: 300;
+  font-size: clamp(0.92rem, 1.28vw, 1.04rem);
+  letter-spacing: 0.01em;
+  line-height: 1.48;
+  color: rgba(218, 232, 212, 0.82);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.7rem;
+  pointer-events: auto;
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: clamp(0.74rem, 1vw, 0.82rem);
+  letter-spacing: 0.05em;
+}
+
+.links a,
+.copy-email,
+.project-links a {
+  color: rgba(214, 238, 204, 0.86);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(154, 214, 142, 0.28);
+  padding-bottom: 1px;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+.copy-email {
+  appearance: none;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  letter-spacing: 0.02em;
+  padding: 0 0 1px;
+  cursor: pointer;
+}
+
+.links a:hover,
+.links a:focus-visible,
+.copy-email:hover,
+.copy-email:focus-visible,
+.project-links a:hover,
+.project-links a:focus-visible {
+  color: #effbe8;
+  border-bottom-color: rgba(168, 226, 152, 0.9);
+  outline: none;
+}
+
+.links span {
+  color: rgba(180, 220, 168, 0.32);
+  user-select: none;
+}
+
+/* Floating ASCII willow leaves in the open sky between banner and tree */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.leaf-canopy {
+  position: relative;
+  z-index: 3;
+  width: min(1380px, calc(100% - 2rem));
+  margin: clamp(1rem, 3.5vh, 2.5rem) auto 0;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: clamp(0.25rem, 1.5vw, 2rem);
+  pointer-events: none;
+}
+
+.leaf-trigger {
+  position: relative;
+  flex: 0 0 auto;
+  pointer-events: auto;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0.35rem 0.25rem;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 220ms ease;
+  animation: leaf-drift 7s ease-in-out infinite;
+}
+
+/* Shining moonlit-sage aura matching the tree's two-scale bloom */
+.leaf-trigger::before {
+  content: "";
+  position: absolute;
+  inset: -36px -46px;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      closest-side at 50% 50%,
+      rgba(196, 244, 178, 0.24) 0%,
+      rgba(132, 208, 126, 0.16) 36%,
+      rgba(62, 134, 78, 0.08) 68%,
+      rgba(0, 0, 0, 0) 100%
+    );
+  animation: aura-pulse 5.2s ease-in-out infinite;
+  animation-delay: inherit;
+  transition: opacity 220ms ease, transform 240ms ease;
+}
+
+@keyframes aura-pulse {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.leaf-ascii {
+  position: relative;
+  z-index: 1;
+  display: block;
+  white-space: pre;
+  font-family: var(--font-mono);
+  font-size: clamp(0.5rem, 0.79vw, 0.75rem);
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  text-shadow:
+    0 0 6px rgba(192, 242, 174, 0.42),
+    0 0 18px rgba(114, 194, 110, 0.34),
+    0 0 34px rgba(64, 142, 78, 0.22);
+  transition: text-shadow 220ms ease;
+}
+
+/* Lighter moonlit weeping willow foliage ramp from script.js */
+.g-dark {
+  color: rgba(88, 148, 86, 0.88);
+  transition: color 200ms ease;
+}
+
+.g-mid {
+  color: rgba(146, 204, 132, 0.94);
+  transition: color 200ms ease;
+}
+
+.g-lit {
+  color: rgba(202, 238, 182, 0.98);
+  transition: color 200ms ease;
+}
+
+.leaf-word {
+  display: inline-block;
+  width: 11.2ch;
+  text-align: center;
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-size: 1.24em;
+  line-height: 1;
+  color: #ffffff;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 10px rgba(212, 248, 198, 0.32);
+  transition: color 180ms ease, text-shadow 180ms ease;
+}
+
+/* Gentle arch following the willow crown: outer leaves (about, education) sit lower */
+.leaf-1 {
+  --base-y: 93px;
+  --base-rot: -3.5deg;
+  animation-delay: 0s;
+}
+
+.leaf-2 {
+  --base-y: -20px;
+  --base-rot: 2.5deg;
+  animation-delay: -1.8s;
+}
+
+.leaf-3 {
+  --base-y: -20px;
+  --base-rot: -2.5deg;
+  animation-delay: -3.6s;
+}
+
+.leaf-4 {
+  --base-y: 93px;
+  --base-rot: 3.5deg;
+  animation-delay: -5.4s;
+}
+
+@keyframes leaf-drift {
+  0%,
+  100% {
+    transform: translateY(var(--base-y, 0px)) rotate(var(--base-rot, 0deg));
+  }
+  50% {
+    transform: translateY(calc(var(--base-y, 0px) - 6px))
+      rotate(calc(var(--base-rot, 0deg) + 1.8deg));
+  }
+}
+
+.leaf-trigger:hover,
+.leaf-trigger:focus-visible,
+.leaf-trigger.is-active {
+  animation-play-state: paused;
+  transform: translateY(calc(var(--base-y, 0px) - 6px)) rotate(0deg) scale(1.06);
+  outline: none;
+}
+
+.leaf-trigger:hover::before,
+.leaf-trigger:focus-visible::before,
+.leaf-trigger.is-active::before {
+  animation-play-state: paused;
+  opacity: 1;
+  background: radial-gradient(
+    closest-side at 50% 50%,
+    rgba(214, 250, 198, 0.34) 0%,
+    rgba(148, 224, 140, 0.22) 38%,
+    rgba(72, 152, 86, 0.1) 70%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  transform: scale(1.12);
+}
+
+.leaf-trigger:hover .leaf-ascii,
+.leaf-trigger:focus-visible .leaf-ascii,
+.leaf-trigger.is-active .leaf-ascii {
+  text-shadow:
+    0 0 8px rgba(218, 252, 204, 0.62),
+    0 0 22px rgba(142, 220, 136, 0.48),
+    0 0 42px rgba(82, 168, 96, 0.3);
+}
+
+.leaf-trigger:hover .g-dark,
+.leaf-trigger:focus-visible .g-dark,
+.leaf-trigger.is-active .g-dark {
+  color: rgb(124, 184, 114);
+}
+
+.leaf-trigger:hover .g-mid,
+.leaf-trigger:focus-visible .g-mid,
+.leaf-trigger.is-active .g-mid {
+  color: rgb(184, 232, 164);
+}
+
+.leaf-trigger:hover .g-lit,
+.leaf-trigger:focus-visible .g-lit,
+.leaf-trigger.is-active .g-lit {
+  color: rgb(236, 252, 224);
+}
+
+.leaf-trigger:hover .leaf-word,
+.leaf-trigger:focus-visible .leaf-word,
+.leaf-trigger.is-active .leaf-word {
+  color: #ffffff;
+  text-shadow:
+    0 0 14px rgba(3, 5, 4, 1),
+    0 0 16px rgba(210, 248, 194, 0.55);
+}
+
+/* Popup modal backdrop (darkish screen haze) & hollow ASCII-framed dialog */
+.popup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 2rem;
+  background: rgba(3, 5, 4, 0.8);
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+#popup-ascii-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.popup-backdrop.is-open {
+  opacity: 1;
+}
+
+.popup-backdrop[hidden] {
+  display: none;
+}
+
+.popup-stage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.popup-dialog {
+  pointer-events: auto;
+  width: min(560px, 100%);
+  max-height: min(72svh, 620px);
+  overflow-y: auto;
+  padding: 1.75rem 2.1rem 1.95rem;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  text-shadow:
+    0 1px 12px rgba(3, 5, 4, 1),
+    0 0 22px rgba(3, 5, 4, 0.96);
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.popup-dialog.popup-wide {
+  width: min(920px, 100%);
+}
+
+.popup-backdrop.is-open .popup-dialog:not([hidden]) {
+  opacity: 1;
+}
+
+.popup-dialog[hidden] {
+  display: none;
+}
+
+.popup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 0.9rem;
+  margin-bottom: 1.15rem;
+  border-bottom: 1px dashed rgba(174, 162, 130, 0.26);
+}
+
+.section-label {
+  font-family: var(--font-ui);
+  color: rgba(218, 206, 172, 0.9);
+  font-size: 0.76rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.popup-close {
+  appearance: none;
+  border: 1px solid rgba(174, 162, 130, 0.28);
+  border-radius: 3px;
+  background: rgba(24, 21, 16, 0.72);
+  color: rgba(212, 200, 168, 0.84);
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  padding: 0.24rem 0.65rem;
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
+}
+
+.popup-close:hover,
+.popup-close:focus-visible {
+  color: #f6f2e8;
+  border-color: rgba(206, 194, 160, 0.74);
+  background: rgba(58, 50, 38, 0.82);
+  outline: none;
+}
+
+.about-copy p {
+  font-family: var(--font-body);
+  font-variation-settings: "SOFT" 100, "opsz" 18;
+  font-weight: 300;
+  color: rgba(234, 242, 228, 0.94);
+  font-size: 1.06rem;
+  line-height: 1.78;
+}
+
+.project-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.project-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-right: 0.25rem;
+}
+
+.project-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.project-heading h2,
+.detail-entry h2 {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "opsz" 24;
+  color: #f4faf0;
+  font-size: 1.24rem;
+  font-weight: 400;
+  letter-spacing: 0.015em;
+}
+
+.project-heading span,
+.project-stack,
+.detail-meta {
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-weight: 300;
+  color: rgba(186, 224, 174, 0.74);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+}
+
+.project-description {
+  font-family: var(--font-body);
+  font-variation-settings: "SOFT" 100, "opsz" 14;
+  font-weight: 300;
+  color: rgba(232, 240, 228, 0.9);
+  font-size: 0.92rem;
+  line-height: 1.62;
+  margin-bottom: 0.95rem;
+}
+
+.project-meta-bottom {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.project-links {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-family: var(--font-ui);
+}
+
+.project-links a {
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+}
+
+.detail-entry p:not(.detail-meta) {
+  font-family: var(--font-body);
+  font-variation-settings: "SOFT" 100, "opsz" 15;
+  font-weight: 300;
+  color: rgba(232, 240, 228, 0.9);
+  font-size: 0.96rem;
+  line-height: 1.68;
+}
+
+.detail-meta {
+  margin: 0.35rem 0 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaf-trigger {
+    animation: none;
+    transform: translateY(var(--base-y, 0px)) rotate(var(--base-rot, 0deg));
+  }
+
+  .leaf-trigger::before {
+    animation: none;
+    opacity: 0.9;
+  }
+}
+
+@media (max-width: 780px) {
+  .intro {
+    margin-left: 1.5rem;
+    padding: 1.5rem 1.5rem 0 0;
+  }
+
+  .leaf-canopy {
+    width: calc(100% - 1.5rem);
+    margin-top: 1.25rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem 0.5rem;
+  }
+
+  .leaf-ascii {
+    font-size: 0.58rem;
+  }
+
+  .project-list {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .popup-dialog {
+    padding: 1.25rem 1.35rem 1.4rem;
+  }
 }
