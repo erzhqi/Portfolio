@@ -1012,7 +1012,7 @@
     const triggers = document.querySelectorAll(".leaf-trigger");
     if (!triggers.length || cellW <= 0 || cellH <= 0) return;
 
-    const isMobile = viewW < 780;
+    const isMobile = viewW <= 960;
     const vRng = createRng(48271);
     const stepY = Math.max(8, cellH * 0.92);
 
@@ -1153,7 +1153,7 @@
     const rect = dialog.getBoundingClientRect();
     if (rect.width < 20 || rect.height < 20) return;
 
-    const isMobile = viewW < 780;
+    const isMobile = viewW <= 960;
     const pRng = createRng(82913);
     const stepX = Math.max(6, cellW * 0.95);
     const stepY = Math.max(8, cellH * 0.92);
@@ -1529,7 +1529,7 @@
     canvas.width = Math.max(1, Math.floor(viewW * dpr));
     canvas.height = Math.max(1, Math.floor(viewH * dpr));
 
-    const isMobile = viewW < 780;
+    const isMobile = viewW <= 960;
     const intro = document.querySelector(".intro");
     const leafCanopy = document.querySelector(".leaf-canopy");
     const headerHeight = intro ? intro.getBoundingClientRect().height : 96;
