@@ -400,8 +400,15 @@ body {
   transition: opacity 180ms ease;
 }
 
+.popup-dialog.popup-medium {
+  width: min(900px, calc(100vw - 7rem));
+  padding: 2rem 2.35rem 2.15rem;
+}
+
 .popup-dialog.popup-wide {
-  width: min(920px, 100%);
+  width: min(1140px, calc(100vw - 7rem));
+  max-height: min(78svh, 680px);
+  padding: 2rem 2.5rem 2.25rem;
 }
 
 .popup-backdrop.is-open .popup-dialog:not([hidden]) {
@@ -465,7 +472,7 @@ body {
 .project-list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.5rem;
+  gap: 2.25rem;
 }
 
 .project-item {
@@ -477,10 +484,14 @@ body {
 
 .project-heading {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.75rem;
-  margin-bottom: 0.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.22rem;
+  margin-bottom: 0.65rem;
+}
+
+.project-heading span {
+  white-space: nowrap;
 }
 
 .project-heading h2,
@@ -533,13 +544,46 @@ body {
   letter-spacing: 0.04em;
 }
 
-.detail-entry p:not(.detail-meta) {
+.experience-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 2.5rem;
+}
+
+.detail-role {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  color: rgba(214, 238, 206, 0.88);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  margin-top: 0.25rem;
+}
+
+.detail-submeta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.2rem 1rem;
+  margin: 0.25rem 0 0.7rem;
+  font-family: var(--font-ui);
+  font-weight: 300;
+  color: rgba(186, 224, 174, 0.68);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+}
+
+.detail-submeta span {
+  white-space: nowrap;
+}
+
+.detail-entry p:not(.detail-meta):not(.detail-role) {
   font-family: var(--font-body);
   font-variation-settings: "SOFT" 100, "opsz" 15;
   font-weight: 300;
   color: rgba(232, 240, 228, 0.9);
-  font-size: 0.96rem;
-  line-height: 1.68;
+  font-size: 0.94rem;
+  line-height: 1.66;
 }
 
 .detail-meta {
@@ -576,7 +620,8 @@ body {
     font-size: 0.58rem;
   }
 
-  .project-list {
+  .project-list,
+  .experience-list {
     grid-template-columns: 1fr;
     gap: 1.5rem;
   }
