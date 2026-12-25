@@ -1012,6 +1012,7 @@
     const triggers = document.querySelectorAll(".leaf-trigger");
     if (!triggers.length || cellW <= 0 || cellH <= 0) return;
 
+    const isMobile = viewW < 780;
     const vRng = createRng(48271);
     const stepY = Math.max(8, cellH * 0.92);
 
@@ -1024,55 +1025,60 @@
       const bottomY = rect.bottom - rect.height * 0.16;
 
       // 1. Suspending vine draping from top of viewport down to the leaf
-      const upperSteps = Math.max(1, Math.ceil(topY / stepY));
+      // On mobile 2x2 grid, only draw top-to-leaf vines for the top row so they don't cross row 1 text
       const curvePhase = idx * 1.7 + 0.4;
-      for (let s = 0; s < upperSteps; s++) {
-        const y = s * stepY;
-        const t = s / Math.max(1, upperSteps - 1);
-        const curve = Math.sin(t * Math.PI * 1.35 + curvePhase) * cellW * 0.85 * (1 - t * 0.6);
-        const ch =
-          t < 0.25
-            ? pickChar(WHIP_TIP, vRng)
-            : t < 0.8
-            ? pickChar(WHIP_MID, vRng)
-            : pickChar(WHIP_TOP, vRng);
-        const heat = clamp(0.44 + t * 0.36 + (vRng() - 0.5) * 0.14, 0.3, 0.92);
-        const edgeFade = clamp(y / 28, 0.2, 1);
-        buttonVines.push({
-          x: cx + curve,
-          y,
-          glyph: GLYPH_INDEX.get(ch) ?? 0,
-          bucket: leafBucket(heat),
-          alpha: clamp((0.52 + t * 0.34) * edgeFade, 0.18, 0.88),
-          swayWeight: Math.sin(t * Math.PI) * 0.35,
-          phase: curvePhase + s * 0.18,
-          btnIdx: idx,
-        });
-
-        // Occasional delicate side wisp along the hanging vine
-        if (s > 1 && vRng() < 0.28) {
-          const side = vRng() < 0.5 ? -1 : 1;
+      if (!isMobile || idx < 2) {
+        const upperSteps = Math.max(1, Math.ceil(topY / stepY));
+        for (let s = 0; s < upperSteps; s++) {
+          const y = s * stepY;
+          const t = s / Math.max(1, upperSteps - 1);
+          const curve = Math.sin(t * Math.PI * 1.35 + curvePhase) * cellW * 0.85 * (1 - t * 0.6);
+          const ch =
+            t < 0.25
+              ? pickChar(WHIP_TIP, vRng)
+              : t < 0.8
+              ? pickChar(WHIP_MID, vRng)
+              : pickChar(WHIP_TOP, vRng);
+          const heat = clamp(0.44 + t * 0.36 + (vRng() - 0.5) * 0.14, 0.3, 0.92);
+          const edgeFade = clamp(y / 28, 0.2, 1);
           buttonVines.push({
-            x: cx + curve + side * cellW * 0.95,
-            y: y + stepY * 0.25,
-            glyph: GLYPH_INDEX.get(pickChar(".,;:'v", vRng)) ?? 0,
-            bucket: leafBucket(clamp(heat + 0.08, 0.4, 0.95)),
-            alpha: clamp(0.45 * edgeFade, 0.15, 0.6),
-            swayWeight: Math.sin(t * Math.PI) * 0.45,
-            phase: curvePhase + s * 0.24,
+            x: cx + curve,
+            y,
+            glyph: GLYPH_INDEX.get(ch) ?? 0,
+            bucket: leafBucket(heat),
+            alpha: clamp((0.52 + t * 0.34) * edgeFade, 0.18, 0.88),
+            swayWeight: Math.sin(t * Math.PI) * 0.35,
+            phase: curvePhase + s * 0.18,
             btnIdx: idx,
           });
+
+          // Occasional delicate side wisp along the hanging vine
+          if (s > 1 && vRng() < 0.28) {
+            const side = vRng() < 0.5 ? -1 : 1;
+            buttonVines.push({
+              x: cx + curve + side * cellW * 0.95,
+              y: y + stepY * 0.25,
+              glyph: GLYPH_INDEX.get(pickChar(".,;:'v", vRng)) ?? 0,
+              bucket: leafBucket(clamp(heat + 0.08, 0.4, 0.95)),
+              alpha: clamp(0.45 * edgeFade, 0.15, 0.6),
+              swayWeight: Math.sin(t * Math.PI) * 0.45,
+              phase: curvePhase + s * 0.24,
+              btnIdx: idx,
+            });
+          }
         }
       }
 
       // 2. Cascading weeping-willow tendrils hanging beneath each leaf
-      const strandCount = 5;
+      const strandCount = isMobile ? 3 : 5;
       for (let k = 0; k < strandCount; k++) {
         const u = (k + 0.5) / strandCount;
         const arch = Math.sin(u * Math.PI);
         const sx = rect.left + rect.width * (0.14 + u * 0.72);
         const startY = bottomY - (1 - arch) * rect.height * 0.14;
-        const strandLen = Math.round(lerp(4, 10, arch * 0.65 + vRng() * 0.35));
+        const strandLen = isMobile
+          ? Math.round(lerp(2, 5, arch * 0.65 + vRng() * 0.35))
+          : Math.round(lerp(4, 10, arch * 0.65 + vRng() * 0.35));
         const strandPhase = idx * 2.1 + k * 0.95;
 
         for (let step = 0; step < strandLen; step++) {
@@ -1147,12 +1153,13 @@
     const rect = dialog.getBoundingClientRect();
     if (rect.width < 20 || rect.height < 20) return;
 
+    const isMobile = viewW < 780;
     const pRng = createRng(82913);
     const stepX = Math.max(6, cellW * 0.95);
     const stepY = Math.max(8, cellH * 0.92);
 
     // 1. Suspending ASCII vines draping from top of viewport down to the popup's top edge
-    const upperVineCount = rect.width > 700 ? 6 : 4;
+    const upperVineCount = isMobile ? 3 : rect.width > 700 ? 6 : 4;
     for (let v = 0; v < upperVineCount; v++) {
       const u = (v + 0.5) / upperVineCount;
       const vx = rect.left + rect.width * (0.08 + u * 0.84);
@@ -1198,9 +1205,9 @@
     }
 
     // 2. Thicker carved ASCII willow-wood plank border & bark grain hugging the popup
-    const ringCount = 5;
-    const padX = cellW * 4.1;
-    const padY = cellH * 3.4;
+    const ringCount = isMobile ? 3 : 5;
+    const padX = cellW * (isMobile ? 2.2 : 4.1);
+    const padY = cellH * (isMobile ? 1.9 : 3.4);
     const left = rect.left - padX;
     const right = rect.right + padX;
     const top = rect.top - padY;
@@ -1522,14 +1529,22 @@
     canvas.width = Math.max(1, Math.floor(viewW * dpr));
     canvas.height = Math.max(1, Math.floor(viewH * dpr));
 
+    const isMobile = viewW < 780;
     const intro = document.querySelector(".intro");
+    const leafCanopy = document.querySelector(".leaf-canopy");
     const headerHeight = intro ? intro.getBoundingClientRect().height : 96;
-    const topMargin = headerHeight + Math.max(12, viewH * 0.025);
+    const canopyBottom = leafCanopy ? leafCanopy.getBoundingClientRect().bottom : headerHeight + 72;
+    const topMargin = isMobile
+      ? Math.max(headerHeight + 24, canopyBottom - 8)
+      : headerHeight + Math.max(12, viewH * 0.025);
     const bottomMargin = Math.max(10, viewH * 0.02);
     const sideMargin = Math.max(10, viewW * 0.025);
 
-    const availW = Math.max(260, viewW - sideMargin * 2);
-    const availH = Math.max(260, viewH - topMargin - bottomMargin);
+    // On narrow portrait phones, frame closely on the lush center weeping willow instead of shrinking all 3 tiny
+    const availW = isMobile
+      ? Math.max(260, viewW * (viewW < 540 ? 1.65 : 1.25))
+      : Math.max(260, viewW - sideMargin * 2);
+    const availH = Math.max(240, viewH - topMargin - bottomMargin);
 
     const maxCellW = availW / COLS;
     const maxCellH = availH / ROWS;
